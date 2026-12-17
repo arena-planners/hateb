@@ -30,6 +30,11 @@ if(BUILD_TESTING)
   # a copyright and license is added to all source files
   set(ament_cmake_cpplint_FOUND TRUE)
   ament_lint_auto_find_test_dependencies()
+
+  find_package(ament_cmake_gtest REQUIRED)
+  ament_add_gtest(test_float_param_range test/test_float_param_range.cpp)
+  target_include_directories(test_float_param_range PRIVATE include)
+  ament_target_dependencies(test_float_param_range rclcpp rclcpp_lifecycle)
 endif()
 
 ament_package()

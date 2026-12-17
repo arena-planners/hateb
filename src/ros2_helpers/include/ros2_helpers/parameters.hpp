@@ -101,9 +101,9 @@ class ParameterHelper {
    * @param min Minimum allowed value
    * @param max Maximum allowed value
    * @param description Parameter description
-   * @param step Step size for the parameter (default: 0.001)
+   * @param step Step size for the parameter (default: 0.0, any value in range)
    */
-  void declareFloatParam(const std::string& name, double default_value, double min, double max, const std::string& description, double step = 0.001) {
+  void declareFloatParam(const std::string& name, double default_value, double min, double max, const std::string& description, double step = 0.0) {
     rcl_interfaces::msg::ParameterDescriptor descriptor;
     descriptor.description = description;
 
@@ -187,9 +187,9 @@ class ParameterHelper {
    * @param min Minimum allowed value
    * @param max Maximum allowed value
    * @param description Parameter description
-   * @param step Step size for the parameter (default: 0.001)
+   * @param step Step size for the parameter (default: 0.0, any value in range)
    */
-  void bindFloatParam(const std::string& name, double& variable, double min, double max, const std::string& description, double step = 0.001) {
+  void bindFloatParam(const std::string& name, double& variable, double min, double max, const std::string& description, double step = 0.0) {
     declareFloatParam(name, variable, min, max, description, step);
 
     // Store the binding for automatic updates
