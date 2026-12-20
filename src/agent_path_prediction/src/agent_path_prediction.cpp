@@ -59,8 +59,8 @@ void AgentPathPrediction::initialize() {
   tracked_agents_sub_topic_ = cfg_->tracked_agents_sub_topic;
   get_plan_srv_name_ = cfg_->get_plan_srv_name;
   if (ns_ != "/") {
-    tracked_agents_sub_topic_ = "/" + ns_ + tracked_agents_sub_topic_;
-    get_plan_srv_name_ = "/" + ns_ + get_plan_srv_name_;
+    tracked_agents_sub_topic_ = ns_ + tracked_agents_sub_topic_;
+    get_plan_srv_name_ = ns_ + get_plan_srv_name_;
   }
 
   // Initialize Subscribers
