@@ -658,14 +658,19 @@ bool HATebLocalPlannerROS::tickTreeAndUpdatePlans(const geometry_msgs::msg::Pose
 
   // Call the predict agents service and update the agents plans
   if (predict_agents_client_) {
+    if (!predict_agents_client_->wait_for_service(std::chrono::seconds(0))) {
+      RCLCPP_WARN_THROTTLE(logger_, *clock_, THROTTLE_RATE * 1000, "Failed to call %s service, is agent prediction server running?", predict_srv_name_.c_str());
+      return true;
+    }
     auto future = predict_agents_client_->async_send_request(predict_srv);
     // Wait for the result with a timeout
-    auto start_time = client_node_->now();
+    auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(5);
     while (future.wait_for(std::chrono::milliseconds(1)) != std::future_status::ready) {
       client_executor_->spin_some();
-      if ((client_node_->now() - start_time).seconds() > 5.0) {
+      if (std::chrono::steady_clock::now() > deadline) {
         RCLCPP_WARN(logger_, "Agent prediction service call timed out");
-        break;
+        predict_agents_client_->remove_pending_request(future);
+        return true;
       }
     }
     // Get the response and build plans
