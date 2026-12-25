@@ -1,6 +1,20 @@
 cmake_minimum_required(VERSION 3.5)
 project(costmap_converter)
 
+function(link_dependencies target)
+  set(visibility "")
+  set(include_visibility PUBLIC)
+  foreach(dependency IN LISTS ARGN)
+    if(dependency MATCHES "^(PUBLIC|PRIVATE|INTERFACE)$")
+      set(visibility ${dependency})
+      set(include_visibility ${dependency})
+    else()
+      target_include_directories(${target} ${include_visibility} ${${dependency}_INCLUDE_DIRS})
+      target_link_libraries(${target} ${visibility} ${${dependency}_TARGETS} ${${dependency}_LIBRARIES})
+    endif()
+  endforeach()
+endfunction()
+
 # Set to Release in order to speed up the program significantly
 set(CMAKE_BUILD_TYPE Release) #None, Debug, Release, RelWithDebInfo, MinSizeRel
 
@@ -18,12 +32,14 @@ find_package(costmap_converter_msgs REQUIRED)
 find_package(cv_bridge REQUIRED)
 find_package(geometry_msgs REQUIRED)
 find_package(nav2_costmap_2d REQUIRED)
+find_package(nav_msgs REQUIRED)
 find_package(tf2 REQUIRED)
 find_package(tf2_geometry_msgs REQUIRED)
 find_package(tf2_ros REQUIRED)
 find_package(OpenCV REQUIRED)
 find_package(pluginlib REQUIRED)
 find_package(rclcpp REQUIRED)
+find_package(visualization_msgs REQUIRED)
 
 set(dependencies
     class_loader
@@ -31,12 +47,14 @@ set(dependencies
     cv_bridge
     geometry_msgs
     nav2_costmap_2d
+    nav_msgs
     tf2
     tf2_geometry_msgs
     tf2_ros
     OpenCV
     pluginlib
     rclcpp
+    visualization_msgs
 )
 
 include_directories(
@@ -56,18 +74,14 @@ add_library(costmap_converter SHARED
   src/costmap_to_dynamic_obstacles/multitarget_tracker/HungarianAlg.cpp
 )
 
-ament_target_dependencies(costmap_converter 
-    ${dependencies}
-)
+link_dependencies(costmap_converter ${dependencies})
 
 add_executable(standalone_converter src/costmap_converter_node.cpp)
 
 target_link_libraries(standalone_converter
     costmap_converter
 )
-ament_target_dependencies(standalone_converter
-  ${dependencies}
-)
+link_dependencies(standalone_converter ${dependencies})
 
 install(TARGETS costmap_converter
    DESTINATION lib
@@ -91,7 +105,7 @@ if(BUILD_TESTING)
   if(TARGET test_costmap_polygons)
     target_link_libraries(test_costmap_polygons costmap_converter)  
   endif()
-  ament_target_dependencies(test_costmap_polygons ${dependencies})
+  link_dependencies(test_costmap_polygons ${dependencies})
 endif()
 
 ament_package()

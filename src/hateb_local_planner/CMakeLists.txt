@@ -1,6 +1,20 @@
 cmake_minimum_required(VERSION 3.5)
 project(hateb_local_planner)
 
+function(link_dependencies target)
+  set(visibility "")
+  set(include_visibility PUBLIC)
+  foreach(dependency IN LISTS ARGN)
+    if(dependency MATCHES "^(PUBLIC|PRIVATE|INTERFACE)$")
+      set(visibility ${dependency})
+      set(include_visibility ${dependency})
+    else()
+      target_include_directories(${target} ${include_visibility} ${${dependency}_INCLUDE_DIRS})
+      target_link_libraries(${target} ${visibility} ${${dependency}_TARGETS} ${${dependency}_LIBRARIES})
+    endif()
+  endforeach()
+endfunction()
+
 # Default to C++20
 if(NOT CMAKE_CXX_STANDARD)
   set(CMAKE_CXX_STANDARD 20)
@@ -57,7 +71,7 @@ message(STATUS "System: ${CMAKE_SYSTEM}")
 # System dependencies are found with CMake's conventions
 SET(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} ${PROJECT_SOURCE_DIR}/cmake_modules)
 message(STATUS "${CMAKE_MODULE_PATH}")
-find_package(Boost REQUIRED COMPONENTS system thread graph)
+find_package(Boost REQUIRED COMPONENTS thread graph)
 find_package(SUITESPARSE REQUIRED)
 find_package(G2O REQUIRED)
 
@@ -94,7 +108,7 @@ include_directories(
   ${EXTERNAL_INCLUDE_DIRS}
 )
 
-# Set dependencies for ament_target_dependencies
+# Set dependencies for link_dependencies
 set(dependencies
   ament_index_cpp
   rclcpp
@@ -142,10 +156,7 @@ add_library(hateb_local_planner_core SHARED
 
 
 
-ament_target_dependencies(hateb_local_planner_core
-  ${dependencies}
-  agent_path_prediction
-)
+link_dependencies(hateb_local_planner_core ${dependencies} agent_path_prediction)
 
 target_link_libraries(hateb_local_planner_core 
   ${EXTERNAL_LIBS}

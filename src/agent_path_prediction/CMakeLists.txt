@@ -1,6 +1,20 @@
 cmake_minimum_required(VERSION 3.8)
 project(agent_path_prediction)
 
+function(link_dependencies target)
+  set(visibility "")
+  set(include_visibility PUBLIC)
+  foreach(dependency IN LISTS ARGN)
+    if(dependency MATCHES "^(PUBLIC|PRIVATE|INTERFACE)$")
+      set(visibility ${dependency})
+      set(include_visibility ${dependency})
+    else()
+      target_include_directories(${target} ${include_visibility} ${${dependency}_INCLUDE_DIRS})
+      target_link_libraries(${target} ${visibility} ${${dependency}_TARGETS} ${${dependency}_LIBRARIES})
+    endif()
+  endforeach()
+endfunction()
+
 # Default to C++20
 if(NOT CMAKE_CXX_STANDARD)
   set(CMAKE_CXX_STANDARD 20)
@@ -31,6 +45,7 @@ rosidl_generate_interfaces(${PROJECT_NAME}
   "msg/PredictedGoal.msg"
   "msg/PredictedGoals.msg"
   "msg/AgentPose.msg"
+  "msg/Pose2D.msg"
   "msg/HumanInfo.msg"
   "msg/AgentsInfo.msg"
   "srv/AgentPosePredict.srv"
@@ -51,19 +66,7 @@ add_library(agent_path_prediction_core SHARED
   src/predict_goal_ros.cpp
 )
 
-ament_target_dependencies(agent_path_prediction_core
-  rclcpp
-  geometry_msgs
-  cohan_msgs
-  nav_msgs
-  std_srvs
-  tf2
-  tf2_ros
-  tf2_geometry_msgs
-  nav2_costmap_2d
-  visualization_msgs
-  ros2_helpers
-)
+link_dependencies(agent_path_prediction_core rclcpp geometry_msgs cohan_msgs nav_msgs std_srvs tf2 tf2_ros tf2_geometry_msgs nav2_costmap_2d visualization_msgs ros2_helpers)
 
 rosidl_get_typesupport_target(cpp_typesupport_target ${PROJECT_NAME} "rosidl_typesupport_cpp")
 target_link_libraries(agent_path_prediction_core yaml-cpp "${cpp_typesupport_target}")
@@ -77,19 +80,7 @@ add_executable(agent_path_predict
 )
 target_link_libraries(agent_path_predict agent_path_prediction_core)
 
-ament_target_dependencies(agent_path_predict
-  rclcpp
-  geometry_msgs
-  cohan_msgs
-  nav_msgs
-  std_srvs
-  tf2
-  tf2_ros
-  tf2_geometry_msgs
-  nav2_costmap_2d
-  visualization_msgs
-  ros2_helpers
-)
+link_dependencies(agent_path_predict rclcpp geometry_msgs cohan_msgs nav_msgs std_srvs tf2 tf2_ros tf2_geometry_msgs nav2_costmap_2d visualization_msgs ros2_helpers)
 
 # ==============================
 # Install

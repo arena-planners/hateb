@@ -33,11 +33,11 @@
 #include <ros2_helpers/utils.hpp>
 
 //  TF2
-#include <tf2/convert.h>
-#include <tf2/time.h>
-#include <tf2/utils.h>
-#include <tf2_ros/buffer.h>
-#include <tf2_ros/transform_listener.h>
+#include <tf2/convert.hpp>
+#include <tf2/time.hpp>
+#include <tf2/utils.hpp>
+#include <tf2_ros/buffer.hpp>
+#include <tf2_ros/transform_listener.hpp>
 
 // Local and generic headers
 #include <agent_path_prediction/agent_path_prediction_config.hpp>
@@ -48,9 +48,9 @@
 #include <string>
 
 // Messages
-#include <tf2/LinearMath/Quaternion.h>
-#include <tf2/LinearMath/Transform.h>
-#include <tf2/LinearMath/Vector3.h>
+#include <tf2/LinearMath/Quaternion.hpp>
+#include <tf2/LinearMath/Transform.hpp>
+#include <tf2/LinearMath/Vector3.hpp>
 
 #include <agent_path_prediction/msg/predicted_goals.hpp>
 #include <cohan_msgs/msg/agent_path_array.hpp>

@@ -50,6 +50,7 @@
 #include <nav2_core/controller.hpp>
 #include <nav2_core/controller_exceptions.hpp>
 #include <nav2_core/goal_checker.hpp>
+#include <nav2_ros_common/lifecycle_node.hpp>
 #include <nav2_util/array_parser.hpp>
 #include <nav2_costmap_2d/costmap_2d_ros.hpp>
 #include <nav2_costmap_2d/footprint_collision_checker.hpp>
@@ -138,7 +139,7 @@ class HATebLocalPlannerROS : public nav2_core::Controller {
    * @param tf Shared pointer to a TF buffer
    * @param costmap_ros Shared pointer to the costmap
    */
-  void configure(const rclcpp_lifecycle::LifecycleNode::WeakPtr& parent, std::string name, std::shared_ptr<tf2_ros::Buffer> tf, std::shared_ptr<nav2_costmap_2d::Costmap2DROS> costmap_ros) override;
+  void configure(const nav2::LifecycleNode::WeakPtr& parent, std::string name, std::shared_ptr<tf2_ros::Buffer> tf, std::shared_ptr<nav2_costmap_2d::Costmap2DROS> costmap_ros) override;
 
   /**
    * @brief Cleanup the controller state machine
@@ -159,7 +160,7 @@ class HATebLocalPlannerROS : public nav2_core::Controller {
    * @brief Set the plan that the hateb local planner is following
    * @param path The plan to pass to the local planner
    */
-  void setPlan(const nav_msgs::msg::Path& path) override;
+  void newPathReceived(const nav_msgs::msg::Path& path) override;
 
   /**
    * @brief Nav2 controller computeVelocityCommands - computes the velocity command
@@ -168,7 +169,8 @@ class HATebLocalPlannerROS : public nav2_core::Controller {
    * @param goal_checker Pointer to the goal checker for awareness if completed
    * @return TwistStamped with velocity command
    */
-  geometry_msgs::msg::TwistStamped computeVelocityCommands(const geometry_msgs::msg::PoseStamped& pose, const geometry_msgs::msg::Twist& velocity, nav2_core::GoalChecker* goal_checker) override;
+  geometry_msgs::msg::TwistStamped computeVelocityCommands(const geometry_msgs::msg::PoseStamped& pose, const geometry_msgs::msg::Twist& velocity, nav2_core::GoalChecker* goal_checker,
+                                                           const nav_msgs::msg::Path& transformed_global_plan, const geometry_msgs::msg::PoseStamped& global_goal) override;
 
   /**
    * @brief Set the speed limit

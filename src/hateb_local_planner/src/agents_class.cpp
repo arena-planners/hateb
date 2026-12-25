@@ -82,7 +82,7 @@ void Agents::trackedAgentsCB(const cohan_msgs::msg::TrackedAgents::SharedPtr tra
     auto ypos = transform_stamped.transform.translation.y;
     auto ryaw = tf2::getYaw(transform_stamped.transform.rotation);
     Eigen::Vector2d robot_vec(std::cos(ryaw), std::sin(ryaw));
-    geometry_msgs::msg::Pose2D robot_pose;
+    agent_path_prediction::msg::Pose2D robot_pose;
     robot_pose.x = xpos;
     robot_pose.y = ypos;
     robot_pose.theta = ryaw;
@@ -275,7 +275,7 @@ void Agents::trackedAgentsCB(const cohan_msgs::msg::TrackedAgents::SharedPtr tra
 }
 
 std::vector<int> Agents::filterVisibleAgents(std::map<int, geometry_msgs::msg::Pose> tr_agents, std::vector<int> sorted_ids, std::map<int, double> agents_radii,
-                                             geometry_msgs::msg::Pose2D robot_pose) {
+                                             agent_path_prediction::msg::Pose2D robot_pose) {
   std::vector<int> filtered_ids;
   auto xpos = robot_pose.x;
   auto ypos = robot_pose.y;

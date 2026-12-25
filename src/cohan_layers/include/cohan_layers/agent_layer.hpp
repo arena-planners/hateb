@@ -26,7 +26,7 @@
 
 #ifndef AGENT_LAYER_H
 #define AGENT_LAYER_H
-#include <tf2/utils.h>
+#include <tf2/utils.hpp>
 
 #include <agent_path_prediction/msg/agents_info.hpp>
 #include <cohan_layers/agent_layer_config.hpp>

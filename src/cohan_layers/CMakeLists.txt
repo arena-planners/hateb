@@ -1,6 +1,20 @@
 cmake_minimum_required(VERSION 3.5)
 project(cohan_layers)
 
+function(link_dependencies target)
+  set(visibility "")
+  set(include_visibility PUBLIC)
+  foreach(dependency IN LISTS ARGN)
+    if(dependency MATCHES "^(PUBLIC|PRIVATE|INTERFACE)$")
+      set(visibility ${dependency})
+      set(include_visibility ${dependency})
+    else()
+      target_include_directories(${target} ${include_visibility} ${${dependency}_INCLUDE_DIRS})
+      target_link_libraries(${target} ${visibility} ${${dependency}_TARGETS} ${${dependency}_LIBRARIES})
+    endif()
+  endforeach()
+endfunction()
+
 # Default to C++20
 if(NOT CMAKE_CXX_STANDARD)
   set(CMAKE_CXX_STANDARD 20)
@@ -34,16 +48,7 @@ add_library(cohan_layers SHARED
   src/agent_visibility_layer.cpp
 )
 
-ament_target_dependencies(cohan_layers
-  rclcpp
-  angles
-  nav2_costmap_2d
-  geometry_msgs
-  cohan_msgs
-  pluginlib
-  agent_path_prediction
-  ros2_helpers
-)
+link_dependencies(cohan_layers rclcpp angles nav2_costmap_2d geometry_msgs cohan_msgs pluginlib agent_path_prediction ros2_helpers)
 
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)

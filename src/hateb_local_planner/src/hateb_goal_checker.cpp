@@ -6,7 +6,6 @@
 
 #include "angles/angles.h"
 #include "nav2_util/geometry_utils.hpp"
-#include "nav2_util/node_utils.hpp"
 #include "pluginlib/class_list_macros.hpp"
 #include "tf2/utils.hpp"
 
@@ -17,13 +16,13 @@ namespace hateb_local_planner {
 
 HATEBGoalChecker::HATEBGoalChecker() : xy_goal_tolerance_(0.15), yaw_goal_tolerance_(0.15), stateful_(true), check_xy_(true), xy_goal_tolerance_sq_(0.0225), goal_ctrl_(true) {}
 
-void HATEBGoalChecker::initialize(const rclcpp_lifecycle::LifecycleNode::WeakPtr& parent, const std::string& plugin_name, const std::shared_ptr<nav2_costmap_2d::Costmap2DROS> /*costmap_ros*/) {
+void HATEBGoalChecker::initialize(const nav2::LifecycleNode::WeakPtr& parent, const std::string& plugin_name, const std::shared_ptr<nav2_costmap_2d::Costmap2DROS> /*costmap_ros*/) {
   plugin_name_ = plugin_name;
   auto node = parent.lock();
 
-  nav2_util::declare_parameter_if_not_declared(node, plugin_name + ".xy_goal_tolerance", rclcpp::ParameterValue(0.25));
-  nav2_util::declare_parameter_if_not_declared(node, plugin_name + ".yaw_goal_tolerance", rclcpp::ParameterValue(0.25));
-  nav2_util::declare_parameter_if_not_declared(node, plugin_name + ".stateful", rclcpp::ParameterValue(true));
+  nav2::declare_parameter_if_not_declared(node, plugin_name + ".xy_goal_tolerance", rclcpp::ParameterValue(0.25));
+  nav2::declare_parameter_if_not_declared(node, plugin_name + ".yaw_goal_tolerance", rclcpp::ParameterValue(0.25));
+  nav2::declare_parameter_if_not_declared(node, plugin_name + ".stateful", rclcpp::ParameterValue(true));
 
   node->get_parameter(plugin_name + ".xy_goal_tolerance", xy_goal_tolerance_);
   node->get_parameter(plugin_name + ".yaw_goal_tolerance", yaw_goal_tolerance_);
@@ -37,7 +36,15 @@ void HATEBGoalChecker::initialize(const rclcpp_lifecycle::LifecycleNode::WeakPtr
 
 void HATEBGoalChecker::reset() { check_xy_ = true; }
 
-bool HATEBGoalChecker::isGoalReached(const geometry_msgs::msg::Pose& query_pose, const geometry_msgs::msg::Pose& goal_pose, const geometry_msgs::msg::Twist&) {
+bool HATEBGoalChecker::isGoalReached(const geometry_msgs::msg::Pose& query_pose, const geometry_msgs::msg::Pose& goal_pose, const geometry_msgs::msg::Twist& velocity, const nav_msgs::msg::Path& transformed_global_plan) {
+  if (!isGoalXYReached(query_pose, goal_pose, velocity, transformed_global_plan)) {
+    return false;
+  }
+  double dyaw = angles::shortest_angular_distance(tf2::getYaw(query_pose.orientation), tf2::getYaw(goal_pose.orientation));
+  return fabs(dyaw) <= yaw_goal_tolerance_;
+}
+
+bool HATEBGoalChecker::isGoalXYReached(const geometry_msgs::msg::Pose& query_pose, const geometry_msgs::msg::Pose& goal_pose, const geometry_msgs::msg::Twist&, const nav_msgs::msg::Path&) {
   if (goal_ctrl_) {
     if (check_xy_) {
       double dx = query_pose.position.x - goal_pose.position.x, dy = query_pose.position.y - goal_pose.position.y;
@@ -50,13 +57,12 @@ bool HATEBGoalChecker::isGoalReached(const geometry_msgs::msg::Pose& query_pose,
         check_xy_ = false;
       }
     }
-    double dyaw = angles::shortest_angular_distance(tf2::getYaw(query_pose.orientation), tf2::getYaw(goal_pose.orientation));
-    return fabs(dyaw) <= yaw_goal_tolerance_;
+    return true;
   }
   return false;
 }
 
-bool HATEBGoalChecker::getTolerances(geometry_msgs::msg::Pose& pose_tolerance, geometry_msgs::msg::Twist& vel_tolerance) {
+bool HATEBGoalChecker::getTolerances(geometry_msgs::msg::Pose& pose_tolerance, geometry_msgs::msg::Twist& vel_tolerance, double& path_length_tolerance) {
   double invalid_field = std::numeric_limits<double>::lowest();
 
   pose_tolerance.position.x = xy_goal_tolerance_;
@@ -71,6 +77,8 @@ bool HATEBGoalChecker::getTolerances(geometry_msgs::msg::Pose& pose_tolerance, g
   vel_tolerance.angular.x = invalid_field;
   vel_tolerance.angular.y = invalid_field;
   vel_tolerance.angular.z = invalid_field;
+
+  path_length_tolerance = std::numeric_limits<double>::max();
 
   return true;
 }

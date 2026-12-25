@@ -39,7 +39,7 @@ using nav2_costmap_2d::NO_INFORMATION;
 
 namespace cohan_layers {
 void AgentLayer::onInitialize() {
-  auto node = node_.lock();
+  rclcpp_lifecycle::LifecycleNode::SharedPtr node = node_.lock();
   if (!node) {
     throw std::runtime_error("Failed to lock node");
   }

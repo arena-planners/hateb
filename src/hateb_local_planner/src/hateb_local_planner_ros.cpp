@@ -58,15 +58,15 @@ PLUGINLIB_EXPORT_CLASS(hateb_local_planner::HATebLocalPlannerROS, nav2_core::Con
 
 namespace hateb_local_planner {
 
-void HATebLocalPlannerROS::configure(const rclcpp_lifecycle::LifecycleNode::WeakPtr& parent, std::string name, std::shared_ptr<tf2_ros::Buffer> tf,
+void HATebLocalPlannerROS::configure(const nav2::LifecycleNode::WeakPtr& parent, std::string name, std::shared_ptr<tf2_ros::Buffer> tf,
                                      std::shared_ptr<nav2_costmap_2d::Costmap2DROS> costmap_ros) {
   // Lock the node
-  auto node = parent.lock();
+  rclcpp_lifecycle::LifecycleNode::SharedPtr node = parent.lock();
   if (!node) {
     throw std::runtime_error("Unable to lock node!");
   }
 
-  node_ = parent;
+  node_ = node;
   plugin_name_ = name;
   tf_ = tf;
   costmap_ros_ = costmap_ros;
@@ -271,7 +271,7 @@ void HATebLocalPlannerROS::deactivate() {
 ////
 ////
 
-void HATebLocalPlannerROS::setPlan(const nav_msgs::msg::Path& path) {
+void HATebLocalPlannerROS::newPathReceived(const nav_msgs::msg::Path& path) {
   // Check if plugin is initialized
   if (!initialized_) {
     RCLCPP_ERROR(logger_, "HATeb local planner has not been initialized, please call configure() before using this planner");
@@ -281,7 +281,7 @@ void HATebLocalPlannerROS::setPlan(const nav_msgs::msg::Path& path) {
   // Store the global plan
   global_plan_ = path;
 
-  // we do not clear the local planner here, since setPlan is called frequently
+  // we do not clear the local planner here, since newPathReceived is called frequently
   // whenever the global planner updates the plan. the local planner checks
   // whether it is required to reinitialize the trajectory or not within each
   // velocity computation step.
@@ -291,7 +291,8 @@ void HATebLocalPlannerROS::setPlan(const nav_msgs::msg::Path& path) {
 }
 
 geometry_msgs::msg::TwistStamped HATebLocalPlannerROS::computeVelocityCommands(const geometry_msgs::msg::PoseStamped& pose, const geometry_msgs::msg::Twist& velocity,
-                                                                               nav2_core::GoalChecker* goal_checker) {
+                                                                               nav2_core::GoalChecker* goal_checker, const nav_msgs::msg::Path& transformed_global_plan,
+                                                                               const geometry_msgs::msg::PoseStamped& /*global_goal*/) {
   auto node = node_.lock();
   geometry_msgs::msg::TwistStamped cmd_vel;
   auto start_time = node->now();
@@ -352,8 +353,8 @@ geometry_msgs::msg::TwistStamped HATebLocalPlannerROS::computeVelocityCommands(c
   } else {
     RCLCPP_WARN_ONCE(logger_, "goal_checker is not a HATEBGoalChecker; goal_ctrl_ is inert and goal checking falls back to the configured checker");
   }
-  if (!goal_reached_ && (my_checker != nullptr ? my_checker->isGoalReached(pose.pose, global_goal.pose, velocity)
-                                               : goal_checker->isGoalReached(pose.pose, global_goal.pose, velocity))) {
+  if (!goal_reached_ && (my_checker != nullptr ? my_checker->isGoalReached(pose.pose, global_goal.pose, velocity, transformed_global_plan)
+                                               : goal_checker->isGoalReached(pose.pose, global_goal.pose, velocity, transformed_global_plan))) {
     goal_reached_ = true;  // prevent multiple calls
     onGoalReached();
     return cmd_vel;

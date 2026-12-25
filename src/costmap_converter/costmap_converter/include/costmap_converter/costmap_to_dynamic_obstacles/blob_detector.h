@@ -92,6 +92,10 @@ public:
   //! Update internal parameters
   void updateParameters(const cv::SimpleBlobDetector::Params& parameters);
 
+  void setParams(const cv::SimpleBlobDetector::Params& parameters) { params_ = parameters; }
+
+  cv::SimpleBlobDetector::Params getParams() const { return params_; }
+
 protected:
   struct Center
   {

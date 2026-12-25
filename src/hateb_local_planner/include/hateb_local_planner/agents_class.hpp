@@ -53,7 +53,7 @@
 #include <cohan_msgs/msg/tracked_agents.hpp>
 #include <cohan_msgs/msg/tracked_segment_type.hpp>
 #include <geometry_msgs/msg/pose.hpp>
-#include <geometry_msgs/msg/pose2_d.hpp>
+#include <agent_path_prediction/msg/pose2_d.hpp>
 
 // OTHERS
 #include <Eigen/Core>
@@ -167,7 +167,7 @@ class Agents {
    * @param robot_pose Current robot pose
    * @return Vector of visible agent IDs in the FOV of the robot
    */
-  std::vector<int> filterVisibleAgents(std::map<int, geometry_msgs::msg::Pose> tr_agents, std::vector<int> sorted_ids, std::map<int, double> agents_radii, geometry_msgs::msg::Pose2D robot_pose);
+  std::vector<int> filterVisibleAgents(std::map<int, geometry_msgs::msg::Pose> tr_agents, std::vector<int> sorted_ids, std::map<int, double> agents_radii, agent_path_prediction::msg::Pose2D robot_pose);
 
   // Agent State Variables
   cohan_msgs::msg::TrackedAgents::SharedPtr tracked_agents_;      //!< Latest tracked agents message
