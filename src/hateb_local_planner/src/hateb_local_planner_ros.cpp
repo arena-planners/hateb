@@ -204,8 +204,10 @@ void HATebLocalPlannerROS::configure(const nav2::LifecycleNode::WeakPtr& parent,
   bt_mode_switch_.initialize(node, cfg_, agents_ptr_);
 
   // Initialize timers and properties
-  last_call_time_ = clock_->now() - rclcpp::Duration::from_seconds(cfg_->hateb.pose_prediction_reset_time);
-  last_omega_sign_change_ = clock_->now() - rclcpp::Duration::from_seconds(cfg_->optim.omega_chage_time_seperation);
+  const rclcpp::Time now = clock_->now();
+  const rclcpp::Duration since_zero = rclcpp::Duration::from_nanoseconds(now.nanoseconds());
+  last_call_time_ = now - std::min(since_zero, rclcpp::Duration::from_seconds(cfg_->hateb.pose_prediction_reset_time));
+  last_omega_sign_change_ = now - std::min(since_zero, rclcpp::Duration::from_seconds(cfg_->optim.omega_chage_time_seperation));
   last_omega_ = 0.0;
   isMode_ = 0;
   goal_ctrl_ = true;
