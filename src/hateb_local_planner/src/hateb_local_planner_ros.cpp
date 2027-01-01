@@ -84,8 +84,8 @@ void HATebLocalPlannerROS::configure(const nav2::LifecycleNode::WeakPtr& parent,
   cfg_->setupParameterCallback();
 
   // Initialize intra process nodes
-  intra_node_costmap_converter_ = std::make_shared<rclcpp::Node>("costmap_converter", node->get_namespace(), rclcpp::NodeOptions().use_intra_process_comms(true));
-  intra_node_btree_ = std::make_shared<rclcpp::Node>("behavior_tree_cohan", node->get_namespace(), rclcpp::NodeOptions().use_intra_process_comms(true));
+  intra_node_costmap_converter_ = std::make_shared<rclcpp::Node>("costmap_converter", node->get_namespace(), rclcpp::NodeOptions().use_intra_process_comms(true).start_parameter_services(false));
+  intra_node_btree_ = std::make_shared<rclcpp::Node>("behavior_tree_cohan", node->get_namespace(), rclcpp::NodeOptions().use_intra_process_comms(true).start_parameter_services(false));
 
   // Reserve some memory for obstacles
   obstacles_.reserve(500);
@@ -185,7 +185,7 @@ void HATebLocalPlannerROS::configure(const nav2::LifecycleNode::WeakPtr& parent,
       node->create_subscription<costmap_converter_msgs::msg::ObstacleArrayMsg>(invisible_humans_sub_topic_, 1, std::bind(&HATebLocalPlannerROS::InvHumansCB, this, std::placeholders::_1));
 
   // Setup agent prediction clients
-  client_node_ = std::make_shared<rclcpp::Node>("hateb_client_node");
+  client_node_ = std::make_shared<rclcpp::Node>("hateb_client_node", rclcpp::NodeOptions().start_parameter_services(false));
   predict_agents_client_ = client_node_->create_client<agent_path_prediction::srv::AgentPosePredict>(predict_srv_name_);
   reset_agents_prediction_client_ = client_node_->create_client<std_srvs::srv::Empty>(reset_prediction_srv_name_);
   client_executor_ = std::make_shared<rclcpp::executors::SingleThreadedExecutor>();
